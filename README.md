@@ -8,8 +8,9 @@ For changes here, see the [repository instructions](AGENTS.md).
 
 1. Pick a version of `STANDARDS.md`. Copy the template below into the repository's
    root `AGENTS.md` and replace `STANDARDS_REF` with a commit SHA or immutable
-   release tag. Make that revision accessible to contributors and agents. A local
-   clone at the pinned revision also works for offline access.
+   release tag. Make sure contributors and agents can retrieve that exact revision
+   before starting work. A local clone at the pinned revision also works for offline
+   access.
 2. Fill in the repository's commands and boundaries. Link to existing project
    docs for detail. Add local requirements where needed and record any departures
    from applicable shared requirements under [Applicability](STANDARDS.md#applicability).
@@ -26,11 +27,12 @@ directly from Git with no required orchestration platform.
 ```markdown
 # Repository instructions
 
-Follow the [Engineering Standards](https://github.com/afbowen/eng-standards/blob/STANDARDS_REF/STANDARDS.md).
+Before starting work, retrieve and read the pinned [Engineering Standards](https://github.com/afbowen/eng-standards/blob/STANDARDS_REF/STANDARDS.md).
+If access fails, report the failure and pause affected work.
 
 - [Link to setup and verification commands]
 - [Link to requirements and decisions, if applicable]
-- [State what requires authorization and who can grant it]
+- [State standing authorizations, their boundaries and who can approve additional actions]
 - [Link to approved deviations, if applicable]
 ```
 

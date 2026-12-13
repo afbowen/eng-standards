@@ -10,21 +10,23 @@ coordination needs increase.
 For a departure from a Required rule, record the rule, scope, rationale, approving
 maintainer and when to revisit it in the repository's review or decision record.
 Link ongoing departures from `AGENTS.md`. Security and authorization boundaries
-remain in force.
+remain in force. The mandatory Git workflow allows only the dependent-branch
+exception described below.
 
 ## Engineering principles
 
 Use these principles to make tradeoffs at the scale of the work.
 
-- **Simplicity first.** Choose the simplest solution that meets current requirements
-  and leaves room to evolve. Avoid premature abstractions, speculative features and
-  unnecessary dependencies.
+- **Simplicity first.** Take the shortest path to useful, verified functionality
+  that meets current requirements and leaves reasonable room to extend it. Avoid
+  premature abstractions, speculative features and unnecessary dependencies.
 - **Human readability and understanding.** Make code, configuration, specifications
   and data understandable, inspectable and maintainable without AI assistance.
 - **Deterministic tooling over inference.** When conventional software can reliably
-  perform a task, use it. When agents repeatedly perform a well-defined engineering
-  task, consider turning it into reusable software. Start with a demonstrated need
-  and a documented way to verify the result.
+  perform a task, use it. Prefer deterministic, automated enforcement of standards
+  through existing tools and checks wherever practical. When agents repeatedly
+  perform a well-defined engineering task, consider turning it into reusable
+  software. Start with a demonstrated need and a way to verify the result.
 - **Humans and agents as equal consumers.** Give both well-defined interfaces.
   Favor reusable APIs, scriptable CLIs, structured outputs and actionable diagnostics.
 - **Standalone utility.** Make engineering tools independently useful without a
@@ -46,18 +48,42 @@ Use these principles to make tradeoffs at the scale of the work.
 
 ## Git and review
 
-- **Required.** Start each change on a dedicated branch from current `main`. Use
-  `<type>/<short-kebab-case-topic>`, such as `feat/add-capture-cli` or
-  `docs/clarify-install`. Use a separate Git worktree for concurrent tasks in one
-  clone or when the checkout contains unrelated work. Preserve other worktrees
-  and their changes.
-- **Required.** Keep commits focused and give them messages that explain the change.
-  Merge to `main` through a pull request or equivalent recorded review. An independent
-  reviewer who did not implement the change must check the diff, acceptance criteria
-  and evidence, then record approval. A separate agent may review where repository
-  policy permits it. Respect required human approvals and checks, resolve blocking
-  findings and obtain review of material changes made after approval before merging.
-  Follow the repository's merge strategy.
+These requirements apply to humans and agents for every change, including small edits.
+
+- **Required.** Fetch the latest `main` from the repository's remote and start
+  each change on a dedicated branch from that revision. When a change depends on
+  unmerged work, it may start from that prerequisite branch. Record the prerequisite
+  branch or pull request and the reason in the dependent pull request. After the
+  prerequisite merges, update the dependent branch and pull request against current
+  `main` and rerun affected checks before merging.
+- **Required.** Use a standard prefix followed by a descriptive, lowercase,
+  kebab-case topic, such as `feat/add-capture-cli`.
+
+  | Prefix | Purpose |
+  | --- | --- |
+  | `feat/` | New functionality |
+  | `fix/` | Bug fixes |
+  | `docs/` | Documentation |
+  | `refactor/` | Internal restructuring |
+  | `test/` | Testing and verification |
+  | `chore/` | Maintenance |
+  | `infra/` | Infrastructure and provisioning |
+
+- **Required.** Use a separate Git worktree for concurrent tasks in one clone or
+  when the checkout contains unrelated work. Preserve other worktrees and their
+  changes. Keep commits focused and explain the change in their messages.
+- **Required.** Commit and push changes only to dedicated branches. Every change
+  to `main` must merge through a pull request visible to reviewers on GitHub.
+  Include verification evidence in the pull request. An independent reviewer who
+  did not implement the change must check the diff, acceptance criteria and evidence
+  and record approval. A separate agent may review where repository policy permits it.
+  Before merging, resolve blocking findings, obtain required human approvals, pass
+  required checks and obtain independent review of material changes made after approval.
+- **Required.** Use squash merging by default to keep `main` history readable.
+  Delete completed feature branches after merging. Enforce the workflow with
+  GitHub branch protection or rulesets wherever supported, including required
+  pull requests, approving reviews and applicable status checks.
+  [GitHub ruleset options](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-a-pull-request-before-merging)
 - **Recommended.** Keep reviews small enough to understand in one sitting. Review
   the proposed revision in a clean checkout and rerun targeted checks where useful.
 
@@ -139,8 +165,13 @@ Use these principles to make tradeoffs at the scale of the work.
 - **Required.** Document which identities can access which environments, networks and
   devices, including who can authorize privileged or shared operations. Use least
   privilege and approved credential storage and injection. Keep secrets out of source
-  control, test fixtures, command output and review evidence. Require authorization
-  before deploying, changing shared infrastructure or exercising physical hardware.
+  control, test fixtures, command output and review evidence.
+- **Required.** Confirm authorization before deploying, changing shared infrastructure
+  or exercising physical hardware. Standing authorization can cover repeated
+  development, deployment and hardware-testing operations. Document who granted it,
+  the allowed actions and targets, and any limits or conditions. Proceed within a
+  valid grant without requesting approval again. Seek new authorization for work
+  outside its scope.
 - **Recommended.** Use Ansible for repeatable host provisioning and configuration
   when it fits the environment. Version-control playbooks and non-secret inventory,
   pin roles and collections, and make tasks safe to rerun. Validate target selection
@@ -148,12 +179,16 @@ Use these principles to make tradeoffs at the scale of the work.
 
 ## Agent behavior
 
-- **Required.** Inspect the repository and applicable instructions before changing
-  it. Work autonomously on reversible, in-scope steps, including targeted verification
-  and recovery from routine failures. Escalate material scope or requirement
-  ambiguities and unresolved blockers. Obtain any missing authorization before
-  crossing a security boundary or taking destructive or irreversible action.
-  Continue authorized work while blocked steps are pending.
+- **Required.** Inspect the repository and its instructions. Before beginning
+  repository work, retrieve and read the adopted standards revision identified in
+  `AGENTS.md`. If access fails, report the revision and the access failure and
+  pause work that depends on it.
+- **Required.** Work autonomously on reversible, in-scope steps, including targeted
+  verification and recovery from routine failures. Escalate material scope or
+  requirement ambiguities and unresolved blockers. Use existing authorization
+  where it covers the action. Obtain any missing authorization before crossing a
+  security boundary or taking destructive or irreversible action. Continue other
+  authorized work while blocked steps are pending.
 - **Required.** Follow the same independent review and merge rules as human authors.
   Report what changed, the evidence actually collected, the conclusions inferred from
   it and what remains blocked or unverified.
