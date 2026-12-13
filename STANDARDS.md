@@ -101,6 +101,28 @@ These requirements apply to humans and agents for every change, including small 
 - **Recommended.** Implement and verify one useful increment at a time. Use the
   normal consumer entry points to exercise each increment as early as practical.
 
+## Human participation in agent-driven development
+
+Humans make engineering decisions about direction, safety and quality. Agents
+work directly with tools and machines within their authorization.
+
+- **Required.** Humans establish objectives, requirements, constraints and
+  authorization boundaries. Within those boundaries, agents independently
+  investigate, plan, implement, test, diagnose and iterate. Agents handle routine
+  development decisions and any verification they can perform autonomously.
+- **Required.** Seek human input for consequential architectural decisions,
+  material requirement changes, unresolved tradeoffs and physical interventions.
+  Obtain human authorization before acting outside an existing grant.
+  [Standing authorization](#deployment-and-security) may cover the complete
+  development and delivery lifecycle within documented limits.
+- **Required.** Scale human approval requirements to the risk and complexity of
+  the work. Use the [standard Git review workflow](#git-and-review) for trivial
+  changes and reserve additional human approval gates for work that warrants them.
+  When human acceptance is necessary, provide concise, reproducible instructions
+  and expected outcomes.
+- **Recommended.** Batch related questions and requests for intervention where
+  practical. Prefer deterministic acceptance checks wherever feasible.
+
 ## Documentation
 
 - **Required.** Keep a root `README.md` with the project's purpose, setup and usage
